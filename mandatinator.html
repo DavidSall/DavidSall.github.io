@@ -7,7 +7,7 @@
   <meta name="description" content="Räkna KF-mandat från röstandelar och fördela 3–30 nämndplatser med d’Hondts metod.">
   <style>
     :root{--navy:#071827;--navy2:#04111b;--ink:#102231;--muted:#657789;--line:#d4dee5;--soft:#f5f8fa;--cyan:#14c8e4;--lime:#b9f34a;--warn:#f2aa2b}
-    *{box-sizing:border-box}[hidden]{display:none!important}html{min-width:320px;background:var(--navy2)}body{margin:0;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--navy2)}button,input,select{font:inherit}button,input[type=range],input[type=color],select{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.38}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid rgba(20,200,228,.42);outline-offset:2px}.num{font-family:"IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+    *{box-sizing:border-box}[hidden]{display:none!important}html{min-width:320px;background:var(--navy2)}body{margin:0;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--navy2)}button,input,select{font:inherit}html,body,button,input,select,summary,a,label,[role=button]{cursor:url("muspekare.svg") 2 13,auto!important}button:disabled{opacity:.38}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid rgba(20,200,228,.42);outline-offset:2px}.num{font-family:"IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
     main{min-height:100vh;padding:30px 34px 24px;background:radial-gradient(circle at 78% 4%,rgba(20,200,228,.08),transparent 28%),linear-gradient(135deg,var(--navy),var(--navy2) 64%)}.frame{width:min(1440px,100%);margin:auto}.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px;color:#fff}.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:7px;color:var(--cyan);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.badge{padding:3px 8px;border:1px solid rgba(185,243,74,.38);border-radius:999px;color:var(--lime);font-size:.68rem;letter-spacing:.08em}.top h1{margin:0;font-size:clamp(2rem,3.3vw,3.25rem);letter-spacing:-.045em;line-height:1}.top p{margin:10px 0 0;color:#b9c8d3;font-size:clamp(.98rem,1.3vw,1.18rem)}.live{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(255,255,255,.12);border-radius:5px;background:rgba(255,255,255,.045);color:#c7d4dd;font-size:.78rem;font-weight:600}.live i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(185,243,74,.1)}
     .tabs{display:inline-grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:4px;margin:0 0 16px;padding:4px;border:1px solid rgba(255,255,255,.13);border-radius:7px;background:rgba(0,7,14,.28)}.tabs button{display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 14px;border:1px solid transparent;border-radius:4px;background:transparent;color:#91a5b4;text-align:left}.tabs button[aria-selected=true]{border-color:rgba(20,200,228,.34);background:rgba(20,200,228,.12);color:#fff}.tabs button>span:last-child{display:flex;min-width:0;flex-direction:column;gap:2px}.tabs b{font-size:.8rem}.tabs small{color:#718998;font-size:.64rem}.tabs button[aria-selected=true] small{color:#9ab9c5}.tabno{color:var(--cyan);font-size:.67rem;font-weight:800}.tabpanel[hidden]{display:none!important}
     .grid{display:grid;grid-template-columns:minmax(430px,.82fr) minmax(560px,1.18fr);align-items:start;gap:16px}.panel{overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:#fff;box-shadow:0 16px 38px rgba(0,6,14,.2)}.inputs{padding:22px 24px 20px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}.kicker{margin:0 0 4px;color:#698093;font-size:.68rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.panel-head h2{margin:0;color:#0b1d2d;font-size:1.28rem;letter-spacing:-.025em}.linkbtn{min-height:36px;padding:7px 8px;border:0;border-bottom:1px solid #9cadb9;background:transparent;color:#526b7d;font-size:.78rem;font-weight:700}
@@ -80,6 +80,16 @@
   </section>
 </div></main>
 <script>
+// BYT LÅT HÄR: lägg mandatinator.mp3 bredvid HTML-filen eller ändra sökvägen.
+const CALCULATION_MUSIC_SRC='mandatinator.mp3';
+const calculationMusic=new Audio(CALCULATION_MUSIC_SRC);
+let calculationMusicStarted=false;
+calculationMusic.loop=true;
+calculationMusic.preload='none';
+calculationMusic.volume=.65;
+function startCalculationMusic(){calculationMusicStarted=true;calculationMusic.play().catch(()=>{})}
+calculationMusic.addEventListener('pause',()=>{if(calculationMusicStarted)calculationMusic.play().catch(()=>{})});
+
 (() => {
   const defaults=[{id:'c',name:'C',mandates:12,color:'#2b9738'},{id:'s',name:'S',mandates:28,color:'#e5262b'},{id:'m',name:'M',mandates:18,color:'#1265cf'},{id:'sd',name:'SD',mandates:10,color:'#f4b400'},{id:'v',name:'V',mandates:7,color:'#bd0712'}];
   const colors=['#12a594','#8b5cf6','#e8792e','#64748b','#db2777','#0f766e'];
@@ -138,7 +148,7 @@
     $('committeeImportNotice').hidden=false;
     renderRows();renderResults();
   };
-  $('reset').addEventListener('click',()=>{parties=defaults.map(p=>({...p}));$('committeeImportNotice').hidden=true;setSize(11);renderRows();renderResults()});$('calculate').addEventListener('click',renderResults);
+  $('reset').addEventListener('click',()=>{parties=defaults.map(p=>({...p}));$('committeeImportNotice').hidden=true;setSize(11);renderRows();renderResults()});$('calculate').addEventListener('click',()=>{startCalculationMusic();renderResults()});
   renderRows();setSize(11);renderResults();
 })();
 
@@ -333,7 +343,7 @@
   $('resetVotes').addEventListener('click',()=>{voteParties=defaults.map(p=>({...p}));coalitionOrder=defaults.map(p=>p.id);threshold=3;$('threshold').value='3';$('thresholdHelp').textContent='Förenklad kommunövergripande simulering. Exakt valkretsfördelning kräver röster per valkrets.';setCouncilSize(71);renderVoteRows();renderCouncil()});
   $('resetCoalition').addEventListener('click',()=>{coalitionOrder=voteParties.map(p=>p.id);renderCouncil()});
   $('transferCouncil').addEventListener('click',()=>{const {allocations}=distributeCouncil();window.loadCouncilIntoCommittee(voteParties.map(p=>({id:p.id,name:p.name,color:p.color,mandates:allocations[p.id]||0})));activateTab('committee')});
-  $('calculateCouncil').addEventListener('click',renderCouncil);
+  $('calculateCouncil').addEventListener('click',()=>{startCalculationMusic();renderCouncil()});
   renderVoteRows();setCouncilSize(71);renderCouncil();activateTab('committee');
 })();
 </script>
