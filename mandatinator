@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandatkalkylator – nämndplatser och KF-mandat</title>
+  <meta name="description" content="Laborera med nämndplatser enligt d’Hondts metod och räkna ut kommunfullmäktigemandat från röstandelar.">
+  <style>
+    :root{--navy:#071827;--navy2:#04111b;--ink:#102231;--muted:#657789;--line:#d4dee5;--soft:#f5f8fa;--cyan:#14c8e4;--lime:#b9f34a;--warn:#f2aa2b}
+    *{box-sizing:border-box}[hidden]{display:none!important}html{min-width:320px;background:var(--navy2)}body{margin:0;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--navy2)}button,input,select{font:inherit}button,input[type=range],input[type=color],select{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.38}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid rgba(20,200,228,.42);outline-offset:2px}.num{font-family:"IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+    main{min-height:100vh;padding:30px 34px 24px;background:radial-gradient(circle at 78% 4%,rgba(20,200,228,.08),transparent 28%),linear-gradient(135deg,var(--navy),var(--navy2) 64%)}.frame{width:min(1440px,100%);margin:auto}.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px;color:#fff}.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:7px;color:var(--cyan);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.badge{padding:3px 8px;border:1px solid rgba(185,243,74,.38);border-radius:999px;color:var(--lime);font-size:.68rem;letter-spacing:.08em}.top h1{margin:0;font-size:clamp(2rem,3.3vw,3.25rem);letter-spacing:-.045em;line-height:1}.top p{margin:10px 0 0;color:#b9c8d3;font-size:clamp(.98rem,1.3vw,1.18rem)}.live{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(255,255,255,.12);border-radius:5px;background:rgba(255,255,255,.045);color:#c7d4dd;font-size:.78rem;font-weight:600}.live i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(185,243,74,.1)}
+    .tabs{display:inline-grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:4px;margin:0 0 16px;padding:4px;border:1px solid rgba(255,255,255,.13);border-radius:7px;background:rgba(0,7,14,.28)}.tabs button{display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 14px;border:1px solid transparent;border-radius:4px;background:transparent;color:#91a5b4;text-align:left}.tabs button[aria-selected=true]{border-color:rgba(20,200,228,.34);background:rgba(20,200,228,.12);color:#fff}.tabs button>span:last-child{display:flex;min-width:0;flex-direction:column;gap:2px}.tabs b{font-size:.8rem}.tabs small{color:#718998;font-size:.64rem}.tabs button[aria-selected=true] small{color:#9ab9c5}.tabno{color:var(--cyan);font-size:.67rem;font-weight:800}.tabpanel[hidden]{display:none!important}
+    .grid{display:grid;grid-template-columns:minmax(430px,.82fr) minmax(560px,1.18fr);align-items:start;gap:16px}.panel{overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:#fff;box-shadow:0 16px 38px rgba(0,6,14,.2)}.inputs{padding:22px 24px 20px}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}.kicker{margin:0 0 4px;color:#698093;font-size:.68rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.panel-head h2{margin:0;color:#0b1d2d;font-size:1.28rem;letter-spacing:-.025em}.linkbtn{min-height:36px;padding:7px 8px;border:0;border-bottom:1px solid #9cadb9;background:transparent;color:#526b7d;font-size:.78rem;font-weight:700}
+    .sizebox{padding:17px 18px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}.sizetop{display:flex;align-items:center;justify-content:space-between;gap:18px}.sizetop label{display:block;font-size:.92rem;font-weight:750}.sizetop small{display:block;margin-top:3px;color:var(--muted)}.stepper{display:grid;grid-template-columns:38px 64px 38px;overflow:hidden;border:1px solid #bac8d1;border-radius:5px;background:#fff}.stepper button,.stepper input{height:40px;border:0;background:#fff;color:var(--ink)}.stepper button{font-size:1.25rem}.stepper button:first-child{border-right:1px solid var(--line)}.stepper button:last-child{border-left:1px solid var(--line)}.stepper input{width:100%;padding:0;text-align:center;font-weight:700;appearance:textfield}.slider{width:100%;height:4px;margin:17px 0 3px;accent-color:#08a9c4}.limits{display:flex;justify-content:space-between;color:#8293a0;font-size:.65rem}
+    .party-title{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:20px 0 10px}.party-title h3{margin:0;font-size:.92rem}.party-title p{margin:3px 0 0;color:var(--muted);font-size:.7rem}.total{padding:5px 8px;border:1px solid #d8e3e9;border-radius:4px;background:#f3f7f9;color:#4e6575;font-size:.65rem;font-weight:700}.party-table{border-top:1px solid var(--line)}.row,.rowhead{display:grid;grid-template-columns:minmax(120px,1.3fr) 82px minmax(96px,.8fr) 96px;align-items:center;gap:9px}.rowhead{min-height:30px;color:#657787;font-size:.65rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.row{min-height:50px;border-top:1px solid #e8eef2}.namecell,.colorcell,.percentcell{display:flex;align-items:center;min-width:0;gap:8px}.dot{display:inline-block;flex:0 0 auto;width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.namecell input,.mandates{height:34px;min-width:0;border:1px solid transparent;border-radius:4px;background:transparent;color:#142839;font-weight:700}.namecell input{width:100%;padding:5px 7px}.namecell input:hover,.namecell input:focus{border-color:#c8d4dc;background:#fff}.mandates{width:70px;padding:5px 9px;border-color:#c8d4dc;background:#fff}.colorcell input{width:34px;height:28px;padding:2px;border:1px solid #c8d4dc;border-radius:4px;background:#fff}.colorcell span{overflow:hidden;color:#718391;font-size:.59rem;text-overflow:ellipsis}.rowacts{display:flex;justify-content:flex-end;gap:3px}.rowacts button{width:28px;height:28px;padding:0;border:1px solid #d1dbe1;border-radius:4px;background:#fff;color:#536b7b;font-weight:750}.actions{display:grid;grid-template-columns:.86fr 1.14fr;gap:10px;margin-top:16px}.secondary,.primary{min-height:45px;padding:10px 15px;border-radius:5px;font-size:.82rem;font-weight:800}.secondary{border:1px dashed #8ea2b1;background:#fff;color:#3f596b}.primary{border:1px solid var(--cyan);background:var(--cyan);color:#04202b;box-shadow:0 8px 18px rgba(20,200,228,.2)}
+    .settings{display:grid;grid-template-columns:1.15fr .85fr;gap:10px}.threshold{padding:17px 18px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}.threshold label{display:block;margin-bottom:8px;font-size:.82rem;font-weight:750}.threshold select{width:100%;min-height:40px;padding:7px 9px;border:1px solid #bac8d1;border-radius:5px;background:#fff;color:#173040;font-size:.72rem;font-weight:700}.threshold p{margin:8px 0 0;color:var(--muted);font-size:.64rem;line-height:1.4}.vote-table .row,.vote-table .rowhead{grid-template-columns:minmax(105px,1.25fr) 88px 94px minmax(92px,.8fr) 92px;gap:7px}.percentcell{gap:4px}.percentcell input{width:66px}.percentcell span{color:#687b89;font-size:.7rem}.eligibility,.threshold-tag{display:inline-block;padding:3px 6px;border-radius:3px;font-size:.58rem;font-weight:800;white-space:nowrap}.eligible{border:1px solid #b7dfca;background:#eef9f2;color:#22643f}.below,.threshold-tag{border:1px solid #e2d9c7;background:#faf7f1;color:#7f6c45}.total.good{border-color:#b7dfca;background:#eef9f2;color:#22643f}.total.warn{border-color:#efd8a7;background:#fffaf0;color:#795a1f}.total.bad{border-color:#e8b8bc;background:#fff4f4;color:#9d2630}.percent-alert{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;padding:8px 10px;border:1px solid #efd8a7;border-radius:4px;background:#fffaf0;color:#795a1f;font-size:.66rem}.percent-alert.bad{border-color:#e8b8bc;background:#fff4f4;color:#9d2630}.percent-alert b{display:grid;flex:0 0 auto;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--warn);color:#322100}.percent-alert p{margin:0}.difference{font-size:.72rem}.positive{color:#246a42}.negative{color:#9b333b}.council-strip{gap:1px}.resultparty{flex-wrap:wrap}
+    .result-head{min-height:80px;margin:0;padding:20px 24px 17px;border-bottom:1px solid var(--line)}.method{padding:5px 7px;border-radius:3px;background:#eaf2f5;color:#536d7e;font-size:.61rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}.seatvis{padding:20px 24px 14px;background:#fbfcfd}.strip{display:grid;gap:3px;min-height:54px;padding:3px;border-radius:5px;background:#dfe7ec}.strip span{min-width:0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}.scale{display:flex;justify-content:space-between;padding-top:5px;color:#758795;font-size:.65rem}.tie{display:none;align-items:flex-start;gap:10px;margin:0 24px 14px;padding:10px 12px;border:1px solid #efd8a7;border-left:3px solid var(--warn);border-radius:4px;background:#fffaf0;color:#604719;font-size:.7rem}.tie.show{display:flex}.tie b:first-child{display:grid;flex:0 0 auto;width:20px;height:20px;place-items:center;border-radius:50%;background:var(--warn);color:#322100}.tie p{margin:2px 0 0;line-height:1.45}.tablewrap{overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse}th,td{height:48px;padding:8px 16px;border-bottom:1px solid #e8eef2;text-align:left}th{height:37px;background:var(--soft);color:#657787;font-size:.63rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}td{color:#233847;font-size:.84rem}.right{text-align:right}.resultparty{display:inline-flex;align-items:center;gap:9px}.seatnum{font-size:1rem;font-weight:800}.summary{margin:16px 24px 22px;padding:14px 16px 13px;border:1px solid var(--line);border-radius:5px;background:var(--soft)}.summary h3{margin:0 0 11px;font-size:.75rem}.sumgrid{display:grid;grid-template-columns:repeat(3,1fr)}.sumgrid div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 12px;border-left:1px solid var(--line);text-align:center}.sumgrid div:first-child{border-left:0}.sumgrid span{color:#647887;font-size:.65rem}.sumgrid strong{font-size:1.35rem}.empty{display:none;min-height:420px;padding:40px;place-items:center;text-align:center;color:var(--muted)}
+    .coalition-builder{padding-top:17px}.coalition-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.coalition-head h3{margin:0;font-size:1rem}.coalition-reset{min-height:30px;padding:5px 7px;border:0;border-bottom:1px solid #9cadb9;background:transparent;color:#526b7d;font-size:.67rem;font-weight:750}.coalition-help{margin:7px 0 13px;color:#657789;font-size:.69rem;line-height:1.45}.coalition-wrap{position:relative;padding-top:28px}.council-strip{position:relative;min-height:68px;padding:4px;gap:1px}.coalition-segment{position:relative;z-index:1;display:flex;min-width:0!important;padding:5px 3px;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.13);cursor:grab;line-height:1.05;user-select:none;transition:opacity .12s,filter .12s,transform .12s}.coalition-segment strong{max-width:100%;overflow:hidden;font-size:clamp(.58rem,1vw,.76rem);text-overflow:ellipsis;white-space:nowrap}.coalition-segment small{margin-top:4px;font-size:.55rem;font-weight:800;opacity:.84}.coalition-outside{filter:saturate(.55);opacity:.48}.coalition-outside:hover,.coalition-outside:focus-visible{filter:saturate(.8);opacity:.72}.coalition-dragging{opacity:.24;transform:scaleY(.92)}.drop-before{box-shadow:inset 4px 0 0 #061521,inset 0 0 0 1px rgba(0,0,0,.13)}.drop-after{box-shadow:inset -4px 0 0 #061521,inset 0 0 0 1px rgba(0,0,0,.13)}.majority-marker{position:absolute;z-index:4;top:0;bottom:17px;left:50%;width:0;pointer-events:none}.majority-marker:after{position:absolute;top:23px;bottom:0;left:-1px;border-left:2px dashed #061521;content:"";filter:drop-shadow(0 0 1px white)}.majority-marker span{position:absolute;top:0;left:0;padding:3px 6px;border-radius:3px;background:#061521;color:#fff;font-size:.57rem;font-weight:800;white-space:nowrap;transform:translateX(-50%)}.coalition-status{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:11px 13px;border:1px solid #b7dfca;border-left:3px solid #38a567;border-radius:4px;background:#eef9f2}.coalition-status span{display:block;color:#557063;font-size:.61rem}.coalition-status strong{display:block;margin-top:3px;color:#183f2a;font-size:.78rem}.coalition-count{flex:0 0 auto;text-align:right}.coalition-count strong{font-size:1.12rem;line-height:1}.coalition-count span{margin-top:3px;white-space:nowrap}.coalition-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.coalition-chip{display:grid;grid-template-columns:auto minmax(18px,auto) auto 24px 24px;align-items:center;gap:5px;min-height:32px;padding:3px 4px 3px 7px;border:1px solid #d3dde3;border-radius:4px;background:#fff;color:#334b5b;font-size:.64rem}.coalition-chip>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coalition-chip button{width:24px;height:24px;padding:0;border:1px solid #d1dbe1;border-radius:3px;background:#f7fafb;color:#476071;font-weight:800}
+    .steps{margin-top:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:#fff}.steps summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:76px;padding:15px 24px;cursor:pointer;list-style:none}.steps summary::-webkit-details-marker{display:none}.steps summary strong{display:block}.steps summary small{display:block;margin-top:3px;color:var(--muted)}.roundcount{padding:6px 9px;border-radius:3px;background:#edf3f6;color:#597180;font-size:.64rem}.formula{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.formula div{display:flex;gap:10px;padding:15px 18px;background:var(--soft)}.formula b{color:#0b9db5;font-size:.65rem}.formula p{margin:0;color:#536b7b;font-size:.7rem;line-height:1.5}.roundwrap{max-height:440px;overflow:auto}.rounds th{position:sticky;top:0;background:#fff}.rounds th,.rounds td{height:42px}.tag{display:inline-block;padding:3px 6px;border:1px solid #efd8a7;border-radius:3px;background:#fffaf0;color:#795a1f;font-size:.62rem;font-weight:700}.footer{display:flex;justify-content:space-between;gap:24px;padding:13px 3px 0;color:#91a3b0;font-size:.68rem}.footer p{margin:0}.footer span{color:#6f8492}
+    @media(max-width:1080px){main{padding:24px 20px}.grid{grid-template-columns:1fr}}@media(max-width:650px){main{padding:20px 12px}.top{align-items:flex-start;flex-direction:column}.live{display:none}.tabs{width:100%;grid-template-columns:1fr}.settings{grid-template-columns:1fr}.inputs,.result-head,.seatvis{padding-left:15px;padding-right:15px}.panel-head,.sizetop,.party-title{align-items:flex-start;flex-direction:column}.stepper{width:100%;grid-template-columns:44px 1fr 44px}.rowhead{display:none}.row{grid-template-columns:minmax(110px,1fr) 74px 88px;gap:7px;padding:8px 0}.vote-table .row{grid-template-columns:minmax(110px,1fr) 82px 94px}.vote-table .colorcell{grid-column:1/2}.vote-table .rowacts{grid-column:2/-1}.colorcell span{display:none}.rowacts{grid-column:1/-1}.actions{grid-template-columns:1fr}.primary{grid-row:1}.coalition-head{gap:8px}.coalition-status{align-items:flex-start;flex-direction:column;gap:8px}.coalition-count{text-align:left}.coalition-chip{flex:1 1 145px}.result-table th:nth-child(3),.result-table td:nth-child(3),.result-table th:nth-child(5),.result-table td:nth-child(5){display:none}.tie,.summary{margin-left:15px;margin-right:15px}.formula{grid-template-columns:1fr}.rounds th:nth-child(3),.rounds td:nth-child(3),.rounds th:nth-child(5),.rounds td:nth-child(5){display:none}.footer{flex-direction:column;gap:5px}}
+  </style>
+</head>
+<body>
+<main><div class="frame">
+  <header class="top"><div><div class="eyebrow">Mandatstudion <span class="badge" id="methodBadge">d’Hondt</span></div><h1>Mandatkalkylator</h1><p id="headerDescription">Fördela nämndplatser utifrån mandat i kommunfullmäktige.</p></div><div class="live"><i></i>Resultatet uppdateras direkt</div></header>
+  <div class="tabs" role="tablist" aria-label="Välj kalkylator">
+    <button id="tabCommittee" type="button" role="tab" aria-controls="panelCommittee" aria-selected="true"><span class="tabno num">01</span><span><b>Nämndplatser</b><small>d’Hondts metod</small></span></button>
+    <button id="tabCouncil" type="button" role="tab" aria-controls="panelCouncil" aria-selected="false" tabindex="-1"><span class="tabno num">02</span><span><b>KF-mandat från procent</b><small>Jämkade uddatalsmetoden</small></span></button>
+  </div>
+  <section class="tabpanel" id="panelCommittee" role="tabpanel" aria-labelledby="tabCommittee">
+  <div class="grid">
+    <section class="panel inputs" aria-labelledby="input-title">
+      <div class="panel-head"><div><p class="kicker">Indata</p><h2 id="input-title">Fullmäktige och nämnd</h2></div><button class="linkbtn" id="reset" type="button">Återställ exempel</button></div>
+      <div class="sizebox"><div class="sizetop"><div><label for="size">Nämndstorlek</label><small>Tillåtet intervall: 3–30 platser</small></div><div class="stepper"><button id="minus" type="button" aria-label="Minska nämndstorleken">−</button><input class="num" id="size" type="number" min="3" max="30" value="11"><button id="plus" type="button" aria-label="Öka nämndstorleken">+</button></div></div><input class="slider" id="range" type="range" min="3" max="30" value="11" aria-label="Nämndstorlek, reglage"><div class="limits num"><span>3</span><span>30</span></div></div>
+      <div class="party-title"><div><h3>Partier eller grupper</h3><p>Varje rad behandlas som en egen lista i beräkningen.</p></div><span class="total num" id="totalMandates"></span></div>
+      <div class="party-table"><div class="rowhead"><span>Parti</span><span>Mandat</span><span>Färg</span><span></span></div><div id="partyRows"></div></div>
+      <div class="actions"><button class="secondary" id="add" type="button">＋ Lägg till parti</button><button class="primary" id="calculate" type="button">Beräkna fördelning →</button></div>
+    </section>
+    <section class="panel" aria-labelledby="result-title" aria-live="polite">
+      <div class="panel-head result-head"><div><p class="kicker">Resultat</p><h2 id="result-title">Fördelning – <span id="resultSize">11</span> platser</h2></div><span class="method">Högsta jämförelsetal</span></div>
+      <div id="resultContent"><div class="seatvis"><div class="strip" id="strip"></div><div class="scale num"><span>1</span><span id="scaleEnd">11</span></div></div><div class="tie" id="tie"><b>!</b><div><strong>Exakt lika jämförelsetal förekommer.</strong><p>Radordningen används som tillfällig skiljeregel. Kontrollera reglerna för lottning eller annan formell skiljeregel.</p></div></div><div class="tablewrap"><table class="result-table"><thead><tr><th>Plac.</th><th>Parti</th><th class="right">Fullmäktige</th><th class="right">Nämndplatser</th><th class="right">Andel</th></tr></thead><tbody id="results"></tbody></table></div><div class="summary"><h3>Sammanfattning</h3><div class="sumgrid"><div><span>Nämndstorlek</span><strong class="num" id="sumSize"></strong></div><div><span>Tilldelade platser</span><strong class="num" id="sumSeats"></strong></div><div><span>Fullmäktigemandat</span><strong class="num" id="sumMandates"></strong></div></div></div></div>
+      <div class="empty" id="empty"><div><h3>Lägg in minst ett mandat</h3><p>Resultatet visas så snart något parti har fler än noll mandat.</p></div></div>
+    </section>
+  </div>
+  <details class="steps" id="steps"><summary><span><strong>Visa beräkningssteg</strong><small>Se vilket jämförelsetal som vann varje plats.</small></span><span class="roundcount num" id="roundCount"></span></summary><div class="formula"><div><b class="num">01</b><p>Alla grupper börjar med sina mandat i fullmäktige som jämförelsetal.</p></div><div><b class="num">02</b><p>Efter en vunnen plats delas gruppens mandat med 2, sedan 3, 4 och så vidare.</p></div><div><b class="num">03</b><p>Det högsta jämförelsetalet får nästa plats tills nämnden är full.</p></div></div><div class="roundwrap"><table class="rounds"><thead><tr><th>Plats</th><th>Vinnande parti</th><th>Beräkning</th><th>Jämförelsetal</th><th>Anmärkning</th></tr></thead><tbody id="rounds"></tbody></table></div></details>
+  <footer class="footer"><p>Varje plats går till gruppen med högst kvot: fullmäktigemandat ÷ (redan tilldelade platser + 1).</p><span class="num">Planeringsverktyg · d’Hondts metod</span></footer>
+  </section>
+
+  <section class="tabpanel" id="panelCouncil" role="tabpanel" aria-labelledby="tabCouncil" hidden>
+    <div class="grid">
+      <section class="panel inputs" aria-labelledby="councilInputTitle">
+        <div class="panel-head"><div><p class="kicker">Indata</p><h2 id="councilInputTitle">Röstandelar och fullmäktige</h2></div><button class="linkbtn" id="resetVotes" type="button">Återställ exempel</button></div>
+        <div class="settings">
+          <div class="sizebox"><div class="sizetop"><div><label for="councilSize">Antal KF-mandat</label><small>Tillåtet: udda antal 21–151</small></div><div class="stepper"><button id="councilMinus" type="button" aria-label="Minska antalet KF-mandat">−</button><input class="num" id="councilSize" type="number" min="21" max="151" step="2" value="81"><button id="councilPlus" type="button" aria-label="Öka antalet KF-mandat">+</button></div></div><input class="slider" id="councilRange" type="range" min="21" max="151" step="2" value="81" aria-label="Antal KF-mandat, reglage"><div class="limits num"><span>21</span><span>151</span></div></div>
+          <div class="threshold"><label for="threshold">Kommunens valkretsar</label><select id="threshold"><option value="2">En valkrets – 2 % spärr</option><option value="3">Flera valkretsar – 3 % spärr</option><option value="0">Ingen spärr – laborationsläge</option></select><p id="thresholdHelp">Standard för en kommun som inte är indelad i flera valkretsar.</p></div>
+        </div>
+        <div class="party-title"><div><h3>Partiernas röstandelar</h3><p>Procent av samtliga giltiga röster i kommunen.</p></div><span class="total num good" id="totalPercentage">100 % totalt</span></div>
+        <div class="percent-alert" id="percentageAlert" hidden><b>!</b><p id="percentageAlertText"></p></div>
+        <div class="party-table vote-table"><div class="rowhead"><span>Parti</span><span>Procent</span><span>Spärr</span><span>Färg</span><span></span></div><div id="voteRows"></div></div>
+        <div class="actions"><button class="secondary" id="addVoteParty" type="button">＋ Lägg till parti</button><button class="primary" id="calculateCouncil" type="button">Beräkna KF-mandat →</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="councilResultTitle" aria-live="polite">
+        <div class="panel-head result-head"><div><p class="kicker">Resultat</p><h2 id="councilResultTitle">Fullmäktige – <span id="councilResultSize">81</span> mandat</h2></div><span class="method">Jämkade uddatalsmetoden</span></div>
+        <div id="councilResultContent">
+          <div class="seatvis coalition-builder" aria-labelledby="coalitionTitle"><div class="coalition-head"><div><p class="kicker">Majoritetsbyggare</p><h3 id="coalitionTitle">Bygg en majoritet</h3></div><button class="coalition-reset" id="resetCoalition" type="button">Återställ ordning</button></div><p class="coalition-help">Dra partierna mellan varandra. Från vänster räknas de som behövs för att passera majoritetslinjen.</p><div class="coalition-wrap"><div class="majority-marker" aria-hidden="true"><span class="num" id="majorityLabel">Majoritet 41</span></div><div class="strip council-strip" id="councilStrip" role="group" aria-label="Dra partier för att bygga en majoritet"></div><div class="scale num"><span>1</span><span id="councilScaleEnd">81</span></div></div><div class="coalition-status" role="status"><div><span>Majoritet nås med</span><strong id="coalitionNames"></strong></div><div class="coalition-count"><strong class="num" id="coalitionSeats"></strong><span id="coalitionExcess"></span></div></div><div class="coalition-controls" id="coalitionControls" role="list" aria-label="Partiordning med flyttknappar"></div></div>
+          <div class="tie" id="councilTie"><b>!</b><div><strong>Exakt lika jämförelsetal förekommer.</strong><p>Ett formellt val avgör lika jämförelsetal genom lottning. Kalkylatorn använder radordningen som tillfällig simulationsregel.</p></div></div>
+          <div class="tablewrap"><table class="result-table"><thead><tr><th>Plac.</th><th>Parti</th><th class="right">Röstandel</th><th class="right">KF-mandat</th><th class="right">Mandatandel</th><th class="right">Skillnad</th></tr></thead><tbody id="councilResults"></tbody></table></div>
+          <div class="summary"><h3>Sammanfattning</h3><div class="sumgrid"><div><span>Fullmäktigemandat</span><strong class="num" id="councilSumSeats">81</strong></div><div><span>Partier över spärr</span><strong class="num" id="eligibleCount"></strong></div><div><span>Angiven röstandel</span><strong class="num" id="councilSumPercentage"></strong></div></div></div>
+        </div>
+        <div class="empty" id="councilEmpty"><div><h3>Inget parti klarar spärren</h3><p>Lägg in en röstandel över den valda spärren eller välj laborationsläget utan spärr.</p></div></div>
+      </section>
+    </div>
+
+    <details class="steps" id="councilSteps"><summary><span><strong>Visa beräkningssteg för KF</strong><small>Se delningstal och vinnare för varje mandat.</small></span><span class="roundcount num" id="councilRoundCount"></span></summary><div class="formula"><div><b class="num">01</b><p>Partier under den valda spärren tas bort från mandatfördelningen.</p></div><div><b class="num">02</b><p>Första jämförelsetalet är röstandelen dividerad med 1,2.</p></div><div><b class="num">03</b><p>Efter vunna mandat används delningstalen 3, 5, 7, 9 och så vidare.</p></div></div><div class="roundwrap"><table class="rounds"><thead><tr><th>Mandat</th><th>Vinnande parti</th><th>Röstandel</th><th>Delningstal</th><th>Jämförelsetal</th><th>Anmärkning</th></tr></thead><tbody id="councilRounds"></tbody></table></div></details>
+    <footer class="footer"><p>KF-mandaten fördelas med 1,2 som första delningstal och därefter 3, 5, 7, 9…</p><span class="num">Simulering · jämkade uddatalsmetoden</span></footer>
+  </section>
+</div></main>
+<script>
+(() => {
+  const defaults=[{id:'c',name:'C',mandates:12,color:'#2b9738'},{id:'s',name:'S',mandates:28,color:'#e5262b'},{id:'m',name:'M',mandates:18,color:'#1265cf'},{id:'sd',name:'SD',mandates:10,color:'#f4b400'},{id:'v',name:'V',mandates:7,color:'#bd0712'}];
+  const colors=['#12a594','#8b5cf6','#e8792e','#64748b','#db2777','#0f766e'];
+  let parties=defaults.map(p=>({...p})); let size=11;
+  const $=id=>document.getElementById(id); const esc=value=>String(value).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const fmt=(value,digits=2)=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:digits}).format(value);
+  const clamp=value=>Math.min(30,Math.max(3,Math.round(Number(value)||3)));
+
+  function distribute(){
+    const eligible=parties.map((p,index)=>({...p,index})).filter(p=>p.mandates>0);
+    const allocations=Object.fromEntries(parties.map(p=>[p.id,0])); const rounds=[];
+    if(!eligible.length)return{allocations,rounds};
+    for(let seat=1;seat<=size;seat++){
+      let best=eligible[0],bestDivisor=allocations[best.id]+1,tied=[best];
+      for(let i=1;i<eligible.length;i++){
+        const candidate=eligible[i],candidateDivisor=allocations[candidate.id]+1;
+        const candidateSide=candidate.mandates*bestDivisor,bestSide=best.mandates*candidateDivisor;
+        if(candidateSide>bestSide){best=candidate;bestDivisor=candidateDivisor;tied=[candidate]}
+        else if(candidateSide===bestSide)tied.push(candidate);
+      }
+      const winner=[...tied].sort((a,b)=>a.index-b.index)[0],divisor=allocations[winner.id]+1;
+      allocations[winner.id]++; rounds.push({seat,partyId:winner.id,numerator:winner.mandates,denominator:divisor,tiedIds:tied.map(p=>p.id)});
+    }
+    return{allocations,rounds};
+  }
+
+  function renderRows(){
+    $('partyRows').innerHTML=parties.map((p,i)=>`<div class="row"><div class="namecell"><i class="dot" style="background:${p.color}"></i><input data-name="${p.id}" aria-label="Partinamn på rad ${i+1}" maxlength="24" value="${esc(p.name)}"></div><input class="mandates num" data-mandates="${p.id}" aria-label="Fullmäktigemandat för ${esc(p.name||'rad '+(i+1))}" type="number" min="0" max="999" value="${p.mandates}"><div class="colorcell"><input data-color="${p.id}" aria-label="Färg för ${esc(p.name||'rad '+(i+1))}" type="color" value="${p.color}"><span class="num">${p.color.toUpperCase()}</span></div><div class="rowacts"><button data-up="${p.id}" aria-label="Flytta ${esc(p.name)} uppåt" ${i===0?'disabled':''}>↑</button><button data-down="${p.id}" aria-label="Flytta ${esc(p.name)} nedåt" ${i===parties.length-1?'disabled':''}>↓</button><button data-remove="${p.id}" aria-label="Ta bort ${esc(p.name)}" ${parties.length===1?'disabled':''}>×</button></div></div>`).join('');
+    document.querySelectorAll('[data-name]').forEach(el=>el.addEventListener('input',e=>{parties.find(p=>p.id===e.target.dataset.name).name=e.target.value;renderResults()}));
+    document.querySelectorAll('[data-mandates]').forEach(el=>el.addEventListener('input',e=>{parties.find(p=>p.id===e.target.dataset.mandates).mandates=Math.max(0,Math.min(999,Math.round(Number(e.target.value)||0)));renderResults()}));
+    document.querySelectorAll('[data-color]').forEach(el=>el.addEventListener('input',e=>{parties.find(p=>p.id===e.target.dataset.color).color=e.target.value;renderRows();renderResults()}));
+    document.querySelectorAll('[data-up]').forEach(el=>el.addEventListener('click',()=>move(el.dataset.up,-1)));
+    document.querySelectorAll('[data-down]').forEach(el=>el.addEventListener('click',()=>move(el.dataset.down,1)));
+    document.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>{parties=parties.filter(p=>p.id!==el.dataset.remove);renderRows();renderResults()}));
+  }
+
+  function move(id,direction){const i=parties.findIndex(p=>p.id===id),target=i+direction;if(target<0||target>=parties.length)return;[parties[i],parties[target]]=[parties[target],parties[i]];renderRows();renderResults()}
+  function setSize(value){size=clamp(value);$('size').value=size;$('range').value=size;$('minus').disabled=size<=3;$('plus').disabled=size>=30;renderResults()}
+
+  function renderResults(){
+    const total=parties.reduce((sum,p)=>sum+Math.max(0,p.mandates),0),{allocations,rounds}=distribute(),byId=Object.fromEntries(parties.map(p=>[p.id,p]));
+    $('totalMandates').textContent=fmt(total,0)+' mandat totalt';$('resultSize').textContent=size;$('scaleEnd').textContent=size;$('sumSize').textContent=size;$('sumMandates').textContent=total;$('roundCount').textContent=rounds.length+' omgångar';
+    $('resultContent').style.display=total?'block':'none';$('empty').style.display=total?'none':'grid';$('steps').style.display=total?'block':'none';if(!total)return;
+    $('strip').style.gridTemplateColumns=`repeat(${size},minmax(0,1fr))`;$('strip').innerHTML=parties.flatMap(p=>Array.from({length:allocations[p.id]},()=>`<span style="background:${p.color}" title="${esc(p.name)}"></span>`)).join('');
+    const ties=rounds.filter(r=>r.tiedIds.length>1);$('tie').classList.toggle('show',ties.length>0);
+    const ranked=[...parties].sort((a,b)=>(allocations[b.id]-allocations[a.id])||(b.mandates-a.mandates));
+    $('results').innerHTML=ranked.map((p,i)=>`<tr><td class="num">${i+1}</td><td><span class="resultparty"><i class="dot" style="background:${p.color}"></i><strong>${esc(p.name||'Namnlöst parti')}</strong></span></td><td class="right num">${p.mandates}</td><td class="right num seatnum">${allocations[p.id]}</td><td class="right num">${fmt(allocations[p.id]/size*100,1)} %</td></tr>`).join('');
+    $('sumSeats').textContent=Object.values(allocations).reduce((a,b)=>a+b,0);
+    $('rounds').innerHTML=rounds.map(r=>{const winner=byId[r.partyId],tied=r.tiedIds.filter(id=>id!==r.partyId).map(id=>byId[id]?.name||'Namnlöst parti');return`<tr><td class="num">${r.seat}</td><td><span class="resultparty"><i class="dot" style="background:${winner.color}"></i><strong>${esc(winner.name||'Namnlöst parti')}</strong></span></td><td class="num">${r.numerator} ÷ ${r.denominator}</td><td class="num"><strong>${fmt(r.numerator/r.denominator,3)}</strong></td><td>${tied.length?`<span class="tag">Lika med ${esc(tied.join(', '))}</span>`:'—'}</td></tr>`}).join('');
+  }
+
+  $('size').addEventListener('change',e=>setSize(e.target.value));$('range').addEventListener('input',e=>setSize(e.target.value));$('minus').addEventListener('click',()=>setSize(size-1));$('plus').addEventListener('click',()=>setSize(size+1));
+  $('add').addEventListener('click',()=>{parties.push({id:'party-'+Date.now(),name:'Parti '+(parties.length+1),mandates:0,color:colors[parties.length%colors.length]});renderRows();renderResults()});
+  $('reset').addEventListener('click',()=>{parties=defaults.map(p=>({...p}));setSize(11);renderRows();renderResults()});$('calculate').addEventListener('click',renderResults);
+  renderRows();setSize(11);renderResults();
+})();
+
+(() => {
+  const defaults=[
+    {id:'vote-s',name:'S',percentage:30,color:'#e5262b'},
+    {id:'vote-m',name:'M',percentage:22,color:'#1265cf'},
+    {id:'vote-sd',name:'SD',percentage:20,color:'#f4b400'},
+    {id:'vote-c',name:'C',percentage:7,color:'#2b9738'},
+    {id:'vote-v',name:'V',percentage:7,color:'#bd0712'},
+    {id:'vote-kd',name:'KD',percentage:5,color:'#1f4e79'},
+    {id:'vote-l',name:'L',percentage:5,color:'#58a9dc'},
+    {id:'vote-mp',name:'MP',percentage:4,color:'#6aaf35'}
+  ];
+  const colors=['#12a594','#8b5cf6','#e8792e','#64748b','#db2777','#0f766e'];
+  let voteParties=defaults.map(p=>({...p}));
+  let councilSize=81;
+  let threshold=2;
+  let coalitionOrder=defaults.map(p=>p.id);
+  let draggedCoalitionPartyId=null;
+  const $=id=>document.getElementById(id);
+  const esc=value=>String(value).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const fmt=(value,digits=2)=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:digits}).format(value);
+  const clampPercentage=value=>Math.min(100,Math.max(0,Math.round((Number(value)||0)*100)/100));
+  const clampCouncilSize=value=>{const rounded=Math.min(151,Math.max(21,Math.round(Number(value)||21)));return rounded%2===0?Math.min(151,rounded+1):rounded};
+  const contrastColor=color=>{const hex=color.replace('#','');if(!/^[0-9a-f]{6}$/i.test(hex))return'#fff';const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);return(r*299+g*587+b*114)/1000>160?'#071827':'#fff'};
+
+  function quotient(units,seats){
+    if(seats===0)return{numerator:units*5,denominator:6,divisor:1.2};
+    const divisor=seats*2+1;
+    return{numerator:units,denominator:divisor,divisor};
+  }
+
+  function distributeCouncil(){
+    const normalized=voteParties.map((p,index)=>({...p,index,units:Math.max(0,Math.round(p.percentage*10000))}));
+    const eligible=normalized.filter(p=>p.units>0&&p.percentage+Number.EPSILON>=threshold);
+    const allocations=Object.fromEntries(voteParties.map(p=>[p.id,0]));
+    const rounds=[];
+    if(!eligible.length)return{allocations,rounds,eligibleIds:[]};
+    for(let seat=1;seat<=councilSize;seat++){
+      let best=eligible[0],bestQ=quotient(best.units,allocations[best.id]),tied=[best];
+      for(let i=1;i<eligible.length;i++){
+        const candidate=eligible[i],candidateQ=quotient(candidate.units,allocations[candidate.id]);
+        const candidateSide=candidateQ.numerator*bestQ.denominator;
+        const bestSide=bestQ.numerator*candidateQ.denominator;
+        if(candidateSide>bestSide){best=candidate;bestQ=candidateQ;tied=[candidate]}
+        else if(candidateSide===bestSide)tied.push(candidate);
+      }
+      const winner=[...tied].sort((a,b)=>a.index-b.index)[0];
+      const winnerQ=quotient(winner.units,allocations[winner.id]);
+      allocations[winner.id]++;
+      rounds.push({seat,partyId:winner.id,divisor:winnerQ.divisor,tiedIds:tied.map(p=>p.id)});
+    }
+    return{allocations,rounds,eligibleIds:eligible.map(p=>p.id)};
+  }
+
+  function renderEligibility(){
+    const eligibleIds=new Set(distributeCouncil().eligibleIds);
+    document.querySelectorAll('[data-eligibility]').forEach(el=>{
+      const party=voteParties.find(p=>p.id===el.dataset.eligibility);
+      const eligible=eligibleIds.has(party?.id);
+      el.className='eligibility '+(eligible?'eligible':'below');
+      el.textContent=eligible?'Deltar':party&&party.percentage>0?'Under spärr':'0 %';
+    });
+  }
+
+  function renderVoteRows(){
+    $('voteRows').innerHTML=voteParties.map((p,i)=>`<div class="row"><div class="namecell"><i class="dot" style="background:${p.color}"></i><input data-vote-name="${p.id}" aria-label="Partinamn på procentrad ${i+1}" maxlength="24" value="${esc(p.name)}"></div><div class="percentcell"><input class="mandates num" data-percentage="${p.id}" aria-label="Röstandel för ${esc(p.name||'rad '+(i+1))}" type="number" min="0" max="100" step="0.01" value="${p.percentage}"><span>%</span></div><div><span class="eligibility" data-eligibility="${p.id}"></span></div><div class="colorcell"><input data-vote-color="${p.id}" aria-label="Färg för ${esc(p.name||'rad '+(i+1))}" type="color" value="${p.color}"><span class="num">${p.color.toUpperCase()}</span></div><div class="rowacts"><button data-vote-up="${p.id}" aria-label="Flytta ${esc(p.name)} uppåt" ${i===0?'disabled':''}>↑</button><button data-vote-down="${p.id}" aria-label="Flytta ${esc(p.name)} nedåt" ${i===voteParties.length-1?'disabled':''}>↓</button><button data-vote-remove="${p.id}" aria-label="Ta bort ${esc(p.name)}" ${voteParties.length===1?'disabled':''}>×</button></div></div>`).join('');
+    document.querySelectorAll('[data-vote-name]').forEach(el=>el.addEventListener('input',e=>{voteParties.find(p=>p.id===e.target.dataset.voteName).name=e.target.value;renderCouncil()}));
+    document.querySelectorAll('[data-percentage]').forEach(el=>{
+      el.addEventListener('input',e=>{voteParties.find(p=>p.id===e.target.dataset.percentage).percentage=clampPercentage(e.target.value);renderCouncil()});
+      el.addEventListener('change',e=>{e.target.value=voteParties.find(p=>p.id===e.target.dataset.percentage).percentage});
+    });
+    document.querySelectorAll('[data-vote-color]').forEach(el=>el.addEventListener('input',e=>{voteParties.find(p=>p.id===e.target.dataset.voteColor).color=e.target.value;renderVoteRows();renderCouncil()}));
+    document.querySelectorAll('[data-vote-up]').forEach(el=>el.addEventListener('click',()=>moveVoteParty(el.dataset.voteUp,-1)));
+    document.querySelectorAll('[data-vote-down]').forEach(el=>el.addEventListener('click',()=>moveVoteParty(el.dataset.voteDown,1)));
+    document.querySelectorAll('[data-vote-remove]').forEach(el=>el.addEventListener('click',()=>{const id=el.dataset.voteRemove;voteParties=voteParties.filter(p=>p.id!==id);coalitionOrder=coalitionOrder.filter(partyId=>partyId!==id);renderVoteRows();renderCouncil()}));
+    renderEligibility();
+  }
+
+  function moveVoteParty(id,direction){
+    const index=voteParties.findIndex(p=>p.id===id),target=index+direction;
+    if(target<0||target>=voteParties.length)return;
+    [voteParties[index],voteParties[target]]=[voteParties[target],voteParties[index]];
+    renderVoteRows();renderCouncil();
+  }
+
+  function setCouncilSize(value){
+    councilSize=clampCouncilSize(value);
+    $('councilSize').value=councilSize;$('councilRange').value=councilSize;
+    $('councilMinus').disabled=councilSize<=21;$('councilPlus').disabled=councilSize>=151;
+    renderCouncil();
+  }
+
+  function normalizeCoalitionOrder(){
+    const available=new Set(voteParties.map(p=>p.id)),seen=new Set(),normalized=[];
+    [...coalitionOrder,...available].forEach(id=>{if(available.has(id)&&!seen.has(id)){seen.add(id);normalized.push(id)}});
+    coalitionOrder=normalized;
+    return normalized;
+  }
+
+  function moveCoalitionParty(sourceId,targetId,position){
+    const order=normalizeCoalitionOrder();
+    if(sourceId===targetId||!order.includes(sourceId)||!order.includes(targetId))return;
+    const next=order.filter(id=>id!==sourceId),targetIndex=next.indexOf(targetId);
+    next.splice(targetIndex+(position==='after'?1:0),0,sourceId);
+    coalitionOrder=next;
+    renderCouncil();
+  }
+
+  function shiftCoalitionParty(partyId,direction,allocations){
+    const visible=normalizeCoalitionOrder().filter(id=>(allocations[id]||0)>0),index=visible.indexOf(partyId),targetId=visible[index+direction];
+    if(targetId)moveCoalitionParty(partyId,targetId,direction<0?'before':'after');
+  }
+
+  function renderCoalitionBuilder(allocations){
+    const byId=Object.fromEntries(voteParties.map(p=>[p.id,p]));
+    const visible=normalizeCoalitionOrder().filter(id=>(allocations[id]||0)>0);
+    const majority=Math.floor(councilSize/2)+1,members=[];
+    let coalitionSeats=0;
+    for(const id of visible){members.push(id);coalitionSeats+=allocations[id];if(coalitionSeats>=majority)break}
+    const memberSet=new Set(members);
+    $('majorityLabel').textContent='Majoritet '+majority;
+    $('councilStrip').setAttribute('aria-label',`Dra partier för att bygga en majoritet av ${majority} mandat`);
+    $('councilStrip').style.gridTemplateColumns=`repeat(${councilSize},minmax(0,1fr))`;
+    $('councilStrip').innerHTML=visible.map(id=>{const p=byId[id],seats=allocations[id],active=memberSet.has(id);return`<button class="coalition-segment ${active?'':'coalition-outside'}" type="button" draggable="true" data-coalition="${id}" style="background:${p.color};color:${contrastColor(p.color)};grid-column:span ${seats}" title="${esc(p.name||'Namnlöst parti')}: ${seats} mandat. Dra för att flytta." aria-label="${esc(p.name||'Namnlöst parti')}, ${seats} mandat. Dra eller använd vänster- och högerpil för att flytta partiet."><strong>${esc(p.name||'—')}</strong><small class="num">${seats}</small></button>`}).join('');
+    $('coalitionNames').textContent=members.map(id=>byId[id]?.name||'Namnlöst parti').join(' + ');
+    $('coalitionSeats').textContent=coalitionSeats;
+    const excess=coalitionSeats-majority;
+    $('coalitionExcess').textContent='mandat · '+(excess===0?'exakt majoritet':excess+' över gränsen');
+    $('coalitionControls').innerHTML=visible.map((id,index)=>{const p=byId[id],seats=allocations[id];return`<div class="coalition-chip" role="listitem"><i class="dot" style="background:${p.color}"></i><strong>${esc(p.name||'—')}</strong><span class="num">${seats}</span><button type="button" data-coalition-left="${id}" aria-label="Flytta ${esc(p.name||'partiet')} åt vänster" ${index===0?'disabled':''}>←</button><button type="button" data-coalition-right="${id}" aria-label="Flytta ${esc(p.name||'partiet')} åt höger" ${index===visible.length-1?'disabled':''}>→</button></div>`}).join('');
+
+    document.querySelectorAll('[data-coalition]').forEach(el=>{
+      el.addEventListener('dragstart',event=>{draggedCoalitionPartyId=el.dataset.coalition;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedCoalitionPartyId);el.classList.add('coalition-dragging')});
+      el.addEventListener('dragover',event=>{event.preventDefault();event.dataTransfer.dropEffect='move';document.querySelectorAll('.drop-before,.drop-after').forEach(node=>node.classList.remove('drop-before','drop-after'));const bounds=el.getBoundingClientRect();el.classList.add(event.clientX<bounds.left+bounds.width/2?'drop-before':'drop-after')});
+      el.addEventListener('drop',event=>{event.preventDefault();const sourceId=event.dataTransfer.getData('text/plain')||draggedCoalitionPartyId,bounds=el.getBoundingClientRect(),position=event.clientX<bounds.left+bounds.width/2?'before':'after';draggedCoalitionPartyId=null;if(sourceId)moveCoalitionParty(sourceId,el.dataset.coalition,position)});
+      el.addEventListener('dragend',()=>{draggedCoalitionPartyId=null;document.querySelectorAll('.coalition-dragging,.drop-before,.drop-after').forEach(node=>node.classList.remove('coalition-dragging','drop-before','drop-after'))});
+      el.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();shiftCoalitionParty(el.dataset.coalition,event.key==='ArrowLeft'?-1:1,allocations)}});
+    });
+    document.querySelectorAll('[data-coalition-left]').forEach(el=>el.addEventListener('click',()=>shiftCoalitionParty(el.dataset.coalitionLeft,-1,allocations)));
+    document.querySelectorAll('[data-coalition-right]').forEach(el=>el.addEventListener('click',()=>shiftCoalitionParty(el.dataset.coalitionRight,1,allocations)));
+  }
+
+  function renderCouncil(){
+    const total=voteParties.reduce((sum,p)=>sum+Math.max(0,p.percentage),0);
+    const difference=total-100;
+    const complete=Math.abs(difference)<=.05;
+    const distribution=distributeCouncil();
+    const {allocations,rounds,eligibleIds}=distribution;
+    const eligibleSet=new Set(eligibleIds);
+    const byId=Object.fromEntries(voteParties.map(p=>[p.id,p]));
+    $('totalPercentage').textContent=fmt(total,2)+' % totalt';
+    $('totalPercentage').className='total num '+(complete?'good':difference>0?'bad':'warn');
+    $('percentageAlert').hidden=complete;
+    $('percentageAlert').className='percent-alert'+(difference>0?' bad':'');
+    $('percentageAlertText').textContent=difference>0?`Summan är ${fmt(Math.abs(difference),2)} procentenheter över 100.`:`${fmt(Math.abs(difference),2)} procentenheter saknas. Lägg till övriga partier för ett exakt resultat.`;
+    $('councilResultSize').textContent=councilSize;$('councilScaleEnd').textContent=councilSize;
+    $('councilSumPercentage').textContent=fmt(total,2)+' %';$('eligibleCount').textContent=eligibleIds.length;
+    $('councilRoundCount').textContent=rounds.length+' omgångar';
+    $('councilResultContent').style.display=eligibleIds.length?'block':'none';
+    $('councilEmpty').style.display=eligibleIds.length?'none':'grid';
+    $('councilSteps').style.display=rounds.length?'block':'none';
+    renderEligibility();
+    if(!eligibleIds.length)return;
+    renderCoalitionBuilder(allocations);
+    $('councilTie').classList.toggle('show',rounds.some(r=>r.tiedIds.length>1));
+    const ranked=[...voteParties].sort((a,b)=>(allocations[b.id]-allocations[a.id])||(b.percentage-a.percentage));
+    $('councilResults').innerHTML=ranked.map((p,i)=>{const seats=allocations[p.id],seatShare=seats/councilSize*100,diff=seatShare-p.percentage;return`<tr><td class="num">${i+1}</td><td><span class="resultparty"><i class="dot" style="background:${p.color}"></i><strong>${esc(p.name||'Namnlöst parti')}</strong>${!eligibleSet.has(p.id)&&p.percentage>0?'<span class="threshold-tag">under spärr</span>':''}</span></td><td class="right num">${fmt(p.percentage,2)} %</td><td class="right num seatnum">${seats}</td><td class="right num">${fmt(seatShare,2)} %</td><td class="right num difference ${diff>.005?'positive':diff<-.005?'negative':''}">${diff>0?'+':''}${fmt(diff,2)} pp</td></tr>`}).join('');
+    $('councilSumSeats').textContent=Object.values(allocations).reduce((a,b)=>a+b,0);
+    $('councilRounds').innerHTML=rounds.map(r=>{const winner=byId[r.partyId],tied=r.tiedIds.filter(id=>id!==r.partyId).map(id=>byId[id]?.name||'Namnlöst parti');return`<tr><td class="num">${r.seat}</td><td><span class="resultparty"><i class="dot" style="background:${winner.color}"></i><strong>${esc(winner.name||'Namnlöst parti')}</strong></span></td><td class="num">${fmt(winner.percentage,2)} %</td><td class="num">${fmt(r.divisor,1)}</td><td class="num"><strong>${fmt(winner.percentage/r.divisor,4)}</strong></td><td>${tied.length?`<span class="tag">Lika med ${esc(tied.join(', '))}</span>`:'—'}</td></tr>`}).join('');
+  }
+
+  function activateTab(which){
+    const council=which==='council';
+    $('panelCommittee').hidden=council;$('panelCouncil').hidden=!council;
+    $('tabCommittee').setAttribute('aria-selected',String(!council));$('tabCouncil').setAttribute('aria-selected',String(council));
+    $('tabCommittee').tabIndex=council?-1:0;$('tabCouncil').tabIndex=council?0:-1;
+    $('methodBadge').textContent=council?'1,2 · 3 · 5 · 7':'d’Hondt';
+    $('headerDescription').textContent=council?'Översätt röstandelar till mandat i kommunfullmäktige.':'Fördela nämndplatser utifrån mandat i kommunfullmäktige.';
+  }
+
+  $('tabCommittee').addEventListener('click',()=>activateTab('committee'));
+  $('tabCouncil').addEventListener('click',()=>activateTab('council'));
+  [$('tabCommittee'),$('tabCouncil')].forEach((tab,index,tabs)=>tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const target=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key==='ArrowRight'?(index+1)%tabs.length:(index-1+tabs.length)%tabs.length;tabs[target].click();tabs[target].focus()}));
+  $('councilSize').addEventListener('change',e=>setCouncilSize(e.target.value));
+  $('councilRange').addEventListener('input',e=>setCouncilSize(e.target.value));
+  $('councilMinus').addEventListener('click',()=>setCouncilSize(councilSize-2));
+  $('councilPlus').addEventListener('click',()=>setCouncilSize(councilSize+2));
+  $('threshold').addEventListener('change',e=>{threshold=Number(e.target.value);$('thresholdHelp').textContent=threshold===3?'Förenklad kommunövergripande simulering. Exakt valkretsfördelning kräver röster per valkrets.':threshold===2?'Standard för en kommun som inte är indelad i flera valkretsar.':'Alla partier med röster deltar i mandatfördelningen.';renderCouncil()});
+  $('addVoteParty').addEventListener('click',()=>{const id='vote-party-'+Date.now();voteParties.push({id,name:'Parti '+(voteParties.length+1),percentage:0,color:colors[voteParties.length%colors.length]});coalitionOrder.push(id);renderVoteRows();renderCouncil()});
+  $('resetVotes').addEventListener('click',()=>{voteParties=defaults.map(p=>({...p}));coalitionOrder=defaults.map(p=>p.id);threshold=2;$('threshold').value='2';$('thresholdHelp').textContent='Standard för en kommun som inte är indelad i flera valkretsar.';setCouncilSize(81);renderVoteRows();renderCouncil()});
+  $('resetCoalition').addEventListener('click',()=>{coalitionOrder=voteParties.map(p=>p.id);renderCouncil()});
+  $('calculateCouncil').addEventListener('click',renderCouncil);
+  renderVoteRows();setCouncilSize(81);renderCouncil();activateTab('committee');
+})();
+</script>
+</body>
+</html>
