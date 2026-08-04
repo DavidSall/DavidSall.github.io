@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>Muspekare – liten mus</title>
+  <path d="M24 18c4 0 5.8-2.1 5.2-4.4-.4-1.6-2-2.1-3.1-1.2" fill="none" stroke="#8b8b8b" stroke-width="1.7" stroke-linecap="round"/>
+  <ellipse cx="17.7" cy="17.1" rx="9.8" ry="7.2" fill="#a7a7a7" stroke="#555" stroke-width="1"/>
+  <path d="M8.6 13.5 3.1 16.1l5.8 3.1c1.9-1.7 2-3.8-.3-5.7Z" fill="#b5b5b5" stroke="#555" stroke-width="1" stroke-linejoin="round"/>
+  <circle cx="9.8" cy="10.6" r="4" fill="#999" stroke="#555" stroke-width="1"/>
+  <circle cx="9.8" cy="10.6" r="2.1" fill="#ef9ca8"/>
+  <circle cx="11.1" cy="14.4" r="1.15" fill="#151515"/>
+  <circle cx="2.8" cy="16.1" r="1.7" fill="#ee7488" stroke="#934452" stroke-width=".55"/>
+  <path d="M4.5 14.8.7 13.2M4.5 16.1H.4M4.5 17.3.9 19" fill="none" stroke="#555" stroke-width=".7" stroke-linecap="round"/>
+  <path d="M14.7 23.1v2.2h3.5M22 22.4v2.1h3.2" fill="none" stroke="#555" stroke-width="1.25" stroke-linecap="round"/>
+</svg>
